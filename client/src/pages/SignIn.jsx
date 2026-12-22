@@ -199,6 +199,12 @@ export default function SignIn() {
 
           <OAuth />
 
+          <p className='mt-4 text-center text-xs text-slate-400 leading-relaxed'>
+            By continuing you agree to our{' '}
+            <Link to='/terms' className='text-primary-500 hover:underline'>Terms of Service</Link> and{' '}
+            <Link to='/privacy' className='text-primary-500 hover:underline'>Privacy Policy</Link>.
+          </p>
+
           <p className='mt-8 text-center text-sm text-slate-500 dark:text-slate-400'>
             Don&apos;t have an account yet?{' '}
             <Link to='/sign-up' className='font-semibold text-primary-600 dark:text-primary-400 hover:underline'>

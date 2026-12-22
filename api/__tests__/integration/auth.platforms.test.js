@@ -190,3 +190,50 @@ describe('security + platforms', () => {
     delete process.env.GEMINI_API_KEY; delete process.env.ANTHROPIC_API_KEY;
   });
 });
+
+describe('open registration for all users', () => {
+  test('anyone can sign up; isAdmin in body cannot self-grant admin', async () => {
+    const agent = request.agent(app);
+    const signup = await agent.post('/api/auth/signup')
+      .send({ username: 'public_user', email: 'public@example.com', password: 'secret123', isAdmin: true });
+    expect(signup.status).toBe(201);
+    const signin = await agent.post('/api/auth/signin')
+      .send({ email: 'public@example.com', password: 'secret123' });
+    expect(signin.status).toBe(200);
+    expect(signin.body.isAdmin).toBe(false);
+    // Public profile of another user exposes no email / provider ids.
+    const profile = await request(app).get(`/api/user/${signin.body._id}`);
+    expect(profile.status).toBe(200);
+    expect(profile.body.username).toBe('public_user');
+    expect(profile.body.email).toBeUndefined();
+    expect(profile.body.metaId).toBeUndefined();
+  });
+
+  test('account deletion removes the user and their data, not other users', async () => {
+    const Post = (await import('../../src/models/post.model.js')).default;
+    const Comment = (await import('../../src/models/comment.model.js')).default;
+    const KnowledgeDocument = (await import('../../src/models/knowledgeDocument.model.js')).default;
+    const agent = request.agent(app);
+    await agent.post('/api/auth/signup')
+      .send({ username: 'delete_me', email: 'delete@example.com', password: 'secret123' });
+    const signin = await agent.post('/api/auth/signin')
+      .send({ email: 'delete@example.com', password: 'secret123' });
+    const userId = String(signin.body._id);
+    const other = await User.findOne({ email: 'public@example.com' });
+    const post = await new Post({ userId, title: 'Mine', slug: 'mine-delete-test', content: 'hello' }).save();
+    await new Comment({ userId, postId: String(post._id), content: 'my comment' }).save();
+    await new Comment({ userId: String(other._id), postId: String(post._id), content: 'other on my post', likes: [userId], numberOfLikes: 1 }).save();
+    await new KnowledgeDocument({ userId, title: 'Doc', source: 'test', fileType: 'txt', checksum: 'abc123' }).save();
+
+    const res = await agent.delete(`/api/user/delete/${userId}`);
+    expect(res.status).toBe(200);
+    expect(await User.findById(userId)).toBeNull();
+    expect(await Post.findOne({ userId })).toBeNull();
+    expect(await Comment.findOne({ userId })).toBeNull();
+    expect(await Comment.findOne({ postId: String(post._id) })).toBeNull();
+    expect(await KnowledgeDocument.findOne({ userId })).toBeNull();
+    expect(await User.findOne({ email: 'public@example.com' })).not.toBeNull();
+    // Session cookie cleared: /me no longer authenticates.
+    expect((await agent.get('/api/auth/me')).status).toBe(401);
+  });
+});

@@ -70,6 +70,7 @@ Root Directory `client/`. Environment variables:
 | `VITE_FIREBASE_STORAGE_BUCKET` | e.g. `<project>.appspot.com` |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Firebase web config |
 | `VITE_FIREBASE_APP_ID` | Firebase web config |
+| `VITE_CONTACT_EMAIL` | real contact inbox shown on `/privacy`, `/terms`, `/data-deletion` (set before Meta Live) |
 
 Redeploy the client after changing any `VITE_*` var (they are build-time).
 
@@ -93,14 +94,31 @@ Redeploy the client after changing any `VITE_*` var (they are build-time).
      - `https://<api-domain>/api/auth/meta/callback`
      - `http://localhost:3000/api/auth/meta/callback` (local dev)
    - Client OAuth Login + Web OAuth Login: **On**
-3. App settings → Basic: add App Domains (client domain), a Privacy Policy
-   URL (required to go Live — a public page on the client site works), and
-   copy **App ID** / **App Secret** into the api env as `META_APP_ID` /
-   `META_APP_SECRET`, with `META_REDIRECT_URI` exactly as registered.
-4. While the app is in Development mode only app admins/developers/testers
-   can sign in. Switch to **Live** (needs privacy policy URL + app review
-   only if you request permissions beyond `public_profile`/`email` — this
-   app requests only those two).
+3. App settings → Basic: copy **App ID** / **App Secret** into the api env
+   as `META_APP_ID` / `META_APP_SECRET`, with `META_REDIRECT_URI` exactly
+   as registered.
+4. **Going Live so ANY user can sign in** (not only admins/testers). While
+   the app is in Development mode only app admins/developers/testers can
+   sign in; switch the app to **Live** for public sign-in. In App settings
+   → Basic, fill in (all URLs are public pages already in the client):
+   - App Domains: `<client-domain>` (no `https://`, no path)
+   - Privacy Policy URL: `https://<client-domain>/privacy`
+   - Terms of Service URL: `https://<client-domain>/terms`
+   - User Data Deletion: choose "Data Deletion Instructions URL" →
+     `https://<client-domain>/data-deletion`
+   - App Icon: upload `client/public/meta-app-icon.png` (1024×1024; also
+     served at `https://<client-domain>/meta-app-icon.png`)
+   - Category: e.g. "Entertainment" or "Productivity" (pick what the
+     console offers that fits a blogging app)
+   - Contact Email: a real monitored inbox. Set the same address as
+     `VITE_CONTACT_EMAIL` in the client Vercel project and redeploy, so the
+     legal pages stop showing the placeholder from
+     `client/src/lib/appConfig.js`.
+   Then flip the app mode toggle from Development to **Live** and confirm
+   any checklist the console shows. Check in the console whether App
+   Review is required for the `public_profile`/`email` permissions this
+   app requests — requirements change, so follow what the console states
+   for your app rather than assuming.
 5. Flow: `GET /api/auth/meta` → Facebook dialog → `GET /api/auth/meta/callback`
    (state check, code exchange, `debug_token` validation, profile fetch,
    session cookie, redirect to `CLIENT_URL/ai-workspace`). Users who decline
@@ -116,8 +134,13 @@ Redeploy the client after changing any `VITE_*` var (they are build-time).
 3. Copy the **Instagram App ID / App Secret** into the api env as
    `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET` with `INSTAGRAM_REDIRECT_URI`
    exactly as registered. Scope used: `instagram_business_basic`.
-4. Add Instagram testers (App roles) while in development; the Instagram
-   account must be a Business/Creator account for Instagram Login.
+4. Add Instagram testers (App roles) while in development — testers can
+   sign in immediately in Development mode; the Instagram account must be
+   a Business/Creator account for Instagram Login. For sign-in by **all**
+   Instagram users, the app must be Live (step 5.4 above) and Meta may
+   additionally require App Review and/or business verification for
+   Instagram permissions — check the requirements shown in the console
+   for your app and complete what it asks.
 5. Flow: `GET /api/auth/instagram` → Instagram dialog →
    `GET /api/auth/instagram/callback`. Instagram does not provide email;
    accounts are linked by Instagram id with the Instagram username.
