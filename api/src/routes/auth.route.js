@@ -1,11 +1,15 @@
 import express from 'express';
-import { google, signin, signup } from '../controllers/auth.controller.js';
-
+import { google, signin, signup, signout, me, authProviders, metaStart, metaCallback, instagramStart, instagramCallback } from '../controllers/auth.controller.js';
+import { verifyToken } from '../utils/verifyUser.js';
 const router = express.Router();
-
-
+router.get('/providers', authProviders);
 router.post('/signup', signup);
 router.post('/signin', signin);
-router.post('/google', google)
-
+router.post('/signout', signout);
+router.get('/me', verifyToken, me);
+router.post('/google', google);
+router.get('/meta', metaStart);
+router.get('/meta/callback', metaCallback);
+router.get('/instagram', instagramStart);
+router.get('/instagram/callback', instagramCallback);
 export default router;

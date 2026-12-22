@@ -1,90 +1,71 @@
 # NexBlog AI
 
-**Computer Science & Systems Engineering Student | Full-Stack & AI Developer**
+Full-stack AI-assisted blogging and knowledge platform: a React/Vite client
+(`client/`) and a Node.js/Express API (`api/`) backed by MongoDB, with
+multi-provider AI generation, a RAG knowledge base, and multi-agent writing
+workflows.
 
-## 1. What the project is
-NexBlog AI is a full-stack content management and knowledge platform built on the MERN stack. It integrates Retrieval-Augmented Generation (RAG) and multi-agent AI workflows, bridging the gap between traditional blogging and intelligent content generation.
+## Features
 
-## 2. What problem it solves
-Modern content creators spend significant time researching, drafting, and organizing information. NexBlog AI solves this by allowing users to ingest documents (PDFs, DOCX) directly into a knowledge base and use multi-agent AI workflows to autonomously draft, summarize, and evaluate content grounded in those specific documents, streamlining the entire publishing pipeline.
+- **Blog engine** — posts CRUD, comments, tags/categories, search, admin dashboard
+- **Authentication** — email/password (JWT httpOnly cookie), Google (Firebase
+  ID token verified server-side), Facebook Login and Instagram Login
+  (server-side OAuth). Social buttons appear only when configured; accounts
+  link by provider id or verified email
+- **AI providers** — Gemini, OpenAI and Anthropic adapters with automatic
+  fall-through (Gemini → OpenAI → Anthropic → built-in local fallback when no
+  key is configured)
+- **RAG knowledge base** — ingest PDF/DOCX/URL/text, chunk + embed, grounded answers
+- **Multi-agent workflows** — chained research/outline/write/SEO agents, workflow studio
+- **Background jobs** — BullMQ on Redis when `REDIS_URL` is set, in-memory queue otherwise
+- **Security** — Helmet, rate limiting, exact CORS allowlist (`ALLOWED_ORIGINS`),
+  DOMPurify-sanitized post HTML, debug endpoints disabled in production
+- **Health endpoint** — `GET /api/v1/health` reports which platforms are
+  configured/reachable (no secret values); `GET /api/auth/providers` reports
+  enabled sign-in methods
 
-## 3. What I personally built
-I developed this platform from scratch, focusing on:
-- A responsive React SPA for content consumption and creation.
-- A Node.js/Express backend that handles standard blog CRUD operations alongside complex AI tasks.
-- A document ingestion pipeline for RAG, enabling AI responses grounded in user-uploaded knowledge.
-- Configurable multi-agent AI workflows that support Gemini, OpenAI, and Anthropic APIs dynamically via environment configurations.
-- An AI evaluation replay engine for testing prompt quality against historical user queries.
+## Tech stack
 
-## 4. Main features
-- **RAG Knowledge Base:** Ingest PDFs, DOCX, and web content; query with AI-grounded responses.
-- **Multi-Agent AI Workflows:** Chained AI tasks for content generation, summarization, and evaluation.
-- **AI Evaluation Pipeline:** Replay engine for testing AI response quality against historical queries.
-- **Standard Blog Engine:** Full authentication, post CRUD, comments, tags, image uploads, and search.
-- **Configurable AI Providers:** Supports Gemini, OpenAI, and Anthropic via environment variables.
-- **Rate Limiting & Security:** Helmet, express-rate-limit, CORS allowlist configurable via `ALLOWED_ORIGINS`.
+React 18 + Vite + Redux Toolkit + Tailwind (client) · Express (ESM) +
+Mongoose + Zod + Jest/Supertest (api) · MongoDB · optional Redis/BullMQ ·
+Firebase Auth (Google) · Meta/Instagram OAuth
 
-## 5. Architecture
-```mermaid
-graph TD
-    Client[React SPA] -->|REST| API[Node.js / Express API]
-    API --> DB[(MongoDB)]
-    API --> AI[AI Provider (Gemini/OpenAI)]
-    API --> KnowledgeBase[Document Store]
-```
+## Quick start (local)
 
-## 6. Technology stack
-- **Frontend (`client/`):** React, Vite, Context API
-- **Backend (`api/`):** Node.js, Express (ESM), Zod
-- **Database:** MongoDB, Mongoose
-- **AI Integration:** Gemini, OpenAI, Anthropic (provider-agnostic)
-- **Security:** Helmet, express-rate-limit, bcryptjs, JWT (httpOnly cookies)
-- **Testing:** Jest, Supertest
-
-## 7. Demo
-*(Add Live Demo link here if available)*
-
-## 8. Screenshots
-*(Add screenshots of the Blog Interface, AI Agent Workflows, and Knowledge Base ingestion here)*
-
-## 9. Installation
 ```bash
 git clone https://github.com/Sujit-S3/nexblog-ai.git
-cd nexblog-ai
+cd nexblog-ai/api && cp .env.example .env   # set MONGO and JWT_SECRET
+npm install && npm run dev                  # API on http://localhost:3000
 
-# Install backend dependencies
-cd api
-npm install
-
-# Install frontend dependencies
-cd ../client
-npm install
+cd ../client && cp .env.example .env
+npm install && npm run dev                  # Client on http://localhost:5173
 ```
 
-## 10. Environment variables
-**Backend (`api/.env`)**
-```env
-MONGO=mongodb://127.0.0.1:27017/nexblog
-JWT_SECRET=your_jwt_secret_key
-GEMINI_API_KEY=
-OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
-ALLOWED_ORIGINS=http://localhost:5173
-```
+Optional demo data: `cd api && SEED_ADMIN_EMAIL=you@example.com SEED_ADMIN_PASSWORD=... npm run seed`
 
-**Frontend (`client/.env`)**
-```env
-VITE_FIREBASE_API_KEY=your_firebase_api_key
-```
+## Connecting platforms (deployment)
 
-## 11. Testing
+Step-by-step free-tier setup — MongoDB Atlas, two Vercel projects
+(api + client) with exact env var names and wiring order, Firebase/Google,
+Meta Facebook Login, Instagram Login, Upstash Redis, AI keys — is in
+**[PLATFORM_SETUP.md](PLATFORM_SETUP.md)**.
+
+| Platform | Code status | Needs from you |
+|---|---|---|
+| MongoDB Atlas | ✅ connected via `MONGO` | free cluster + connection string |
+| Vercel (api + client) | ✅ configs included | two projects + env vars |
+| Google (Firebase) | ✅ server-verified ID tokens | Firebase project + web config |
+| Facebook Login | ✅ OAuth complete | Meta app id/secret + redirect URI |
+| Instagram Login | ✅ OAuth complete | Instagram app id/secret + redirect URI |
+| Redis/BullMQ | ✅ optional, in-memory fallback | Upstash URL (optional) |
+| Gemini/OpenAI/Anthropic | ✅ adapters + fallback chain | any one API key (optional) |
+
+No live demo is linked yet — deploy using the guide, then add the URL here.
+
+## Testing
+
 ```bash
-# API integration tests
-cd api
-npm test
+cd api && npm test        # Jest; integration tests use in-memory MongoDB
+cd api && npm run lint
+cd client && npm run lint && npm run build
 ```
-
-## 12. Deployment
-The project is configured for Vercel deployment:
-- **Backend:** Deploy `api/` as a Vercel Serverless Function (`api/vercel.json`). Configure `ALLOWED_ORIGINS` to point to your frontend URL.
-- **Frontend:** Deploy `client/` as a Vercel SPA (`client/vercel.json`).

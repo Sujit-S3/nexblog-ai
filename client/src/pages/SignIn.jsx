@@ -18,6 +18,7 @@ export default function SignIn() {
   const [formData, setFormData] = useState({});
   const [showPassword, setShowPassword] = useState(false);
   const { loading, error: errorMessage } = useSelector((state) => state.user);
+  const authError = new URLSearchParams(window.location.search).get('authError');
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -104,10 +105,10 @@ export default function SignIn() {
           <h2 className='font-heading text-3xl font-bold text-slate-900 dark:text-white mb-2'>Welcome back</h2>
           <p className='text-slate-500 dark:text-slate-400 text-sm mb-8'>Sign in to continue to your AI workspace and studio</p>
 
-          {errorMessage && (
+          {(errorMessage || authError) && (
             <div role='alert' className='mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm flex items-start gap-2.5 animate-fade-in'>
               <span className='mt-0.5 text-base'>⚠️</span>
-              <span className='font-medium'>{errorMessage}</span>
+              <span className='font-medium'>{errorMessage || authError}</span>
             </div>
           )}
 

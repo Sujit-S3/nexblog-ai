@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiClient } from '../lib/apiClient';
 import { GitBranch, Play, Plus, Trash2, Save, Loader2, Sparkles, Layers, Sliders } from 'lucide-react';
 
 const NODE_TYPES = [
@@ -60,12 +61,9 @@ export default function AIWorkflowStudio() {
 
   const fetchWorkflows = async () => {
     try {
-      const res = await fetch('/api/ai/list-workflows');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success && data.workflows.length > 0) {
-          setWorkflows(data.workflows);
-        }
+      const data = await apiClient.get('/api/ai/list-workflows');
+      if (data.success && data.workflows.length > 0) {
+        setWorkflows(data.workflows);
       }
     } catch (err) {
       console.error('Failed to load workflows:', err);
@@ -121,24 +119,13 @@ export default function AIWorkflowStudio() {
   const handleSaveWorkflow = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/ai/save-workflow', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workflowId: selectedWorkflowId,
-          title,
-          description,
-          nodes,
-          startNodeId: nodes[0]?.nodeId,
-        }),
+      const data = await apiClient.post('/api/ai/save-workflow', {
+        workflowId: selectedWorkflowId, title, description, nodes, startNodeId: nodes[0]?.nodeId,
       });
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) {
+      if (data.success) {
           setSelectedWorkflowId(data.workflow._id);
           fetchWorkflows();
           alert('Workflow saved successfully!');
-        }
       }
     } catch (err) {
       console.error('Save error:', err);
@@ -151,16 +138,11 @@ export default function AIWorkflowStudio() {
     setExecuting(true);
     setExecutionResult(null);
     try {
-      const res = await fetch('/api/ai/run-workflow', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workflowId: selectedWorkflowId,
-          workflow: { title, nodes, startNodeId: nodes[0]?.nodeId },
-          initialInput: { topic: inputTopic, category: inputCategory },
-        }),
+      const data = await apiClient.post('/api/ai/run-workflow', {
+        workflowId: selectedWorkflowId,
+        workflow: { title, nodes, startNodeId: nodes[0]?.nodeId },
+        initialInput: { topic: inputTopic, category: inputCategory },
       });
-      const data = await res.json();
       setExecutionResult(data);
     } catch (err) {
       setExecutionResult({ success: false, message: err.message });

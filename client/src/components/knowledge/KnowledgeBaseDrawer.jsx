@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { apiClient } from '../../lib/apiClient';
 import { Database, Upload, Globe, FileText, Trash2, CheckCircle2, AlertCircle, Loader2, X, Tag } from 'lucide-react';
 
 export default function KnowledgeBaseDrawer({ isOpen, onClose, onSelectDocument, selectedDocId }) {
@@ -18,11 +19,8 @@ export default function KnowledgeBaseDrawer({ isOpen, onClose, onSelectDocument,
   const fetchDocuments = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/ai/list-knowledge');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.success) setDocuments(data.documents || []);
-      }
+      const data = await apiClient.get('/api/ai/list-knowledge');
+      if (data.success) setDocuments(data.documents || []);
     } catch (err) {
       console.error('Failed to load knowledge documents:', err);
     } finally {
@@ -84,14 +82,8 @@ export default function KnowledgeBaseDrawer({ isOpen, onClose, onSelectDocument,
         throw new Error('Please complete all required fields before indexing.');
       }
 
-      const res = await fetch('/api/ai/ingest-knowledge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data.success) {
+      const data = await apiClient.post('/api/ai/ingest-knowledge', payload);
+      if (!data.success) {
         throw new Error(data.message || 'Failed to ingest document into knowledge base.');
       }
 
@@ -111,11 +103,9 @@ export default function KnowledgeBaseDrawer({ isOpen, onClose, onSelectDocument,
   const handleDelete = async (docId) => {
     if (!window.confirm('Are you sure you want to delete this knowledge source and all its vector embeddings?')) return;
     try {
-      const res = await fetch(`/api/ai/delete-knowledge/${docId}`, { method: 'DELETE' });
-      if (res.ok) {
-        setDocuments(prev => prev.filter(d => d._id !== docId));
-        if (selectedDocId === docId && onSelectDocument) onSelectDocument(null);
-      }
+      await apiClient.delete(`/api/ai/delete-knowledge/${docId}`);
+      setDocuments(prev => prev.filter(d => d._id !== docId));
+      if (selectedDocId === docId && onSelectDocument) onSelectDocument(null);
     } catch (err) {
       console.error('Delete error:', err);
     }

@@ -4,6 +4,7 @@ import AiLog from '../../models/aiLog.model.js';
 import { systemPrompt } from '../../prompts/v1/system.prompt.js';
 import { generateGemini } from '../providers/gemini.provider.js';
 import { generateOpenAI } from '../providers/openai.provider.js';
+import { generateAnthropic } from '../providers/anthropic.provider.js';
 import { generateLocal } from '../providers/local.provider.js';
 import { semanticCacheService } from '../cache/semanticCache.service.js';
 import { retrieverService } from '../rag/retriever.service.js';
@@ -103,24 +104,28 @@ export const aiOrchestrator = {
     let status = 'success';
     let errorMessage = null;
 
-    // 3. Provider routing hierarchy: Gemini -> OpenAI -> Local Fallback
-    try {
-      if (variables.overrideProvider === 'gemini' || (!variables.overrideProvider && process.env.GEMINI_API_KEY)) {
-        result = await generateGemini({ prompt, systemInstruction });
-      } else if (variables.overrideProvider === 'openai' || (!variables.overrideProvider && process.env.OPENAI_API_KEY)) {
-        result = await generateOpenAI({ prompt, systemInstruction });
-      } else {
-        result = await generateLocal({ prompt, systemInstruction, feature, variables: { ...variables, brandVoice: memory.brandVoice || variables.brandVoice, tone: memory.brandVoice || variables.tone, topic: variables.topic || prompt.slice(0, 50) } });
-        if (variables.overrideProvider && variables.overrideProvider !== 'local') {
-          status = 'fallback';
-        } else if (!variables.overrideProvider && (process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY)) {
-          status = 'fallback';
-        }
+    // 3. Provider routing hierarchy: explicit override, else Gemini -> OpenAI -> Anthropic -> Local.
+    // A failing configured provider falls through to the next configured one before local.
+    const providerFns = { gemini: generateGemini, openai: generateOpenAI, anthropic: generateAnthropic };
+    const configured = ['gemini', 'openai', 'anthropic'].filter(
+      (p) => process.env[`${p.toUpperCase()}_API_KEY`]
+    );
+    const attemptOrder = variables.overrideProvider && variables.overrideProvider !== 'local'
+      ? [variables.overrideProvider, ...configured.filter((p) => p !== variables.overrideProvider)]
+      : configured;
+    let lastError = null;
+    for (const provider of attemptOrder) {
+      try {
+        result = await providerFns[provider]({ prompt, systemInstruction, model: variables.overrideModel });
+        if (provider !== attemptOrder[0]) status = 'fallback';
+        break;
+      } catch (error) {
+        console.warn(`Orchestrator ${provider} error: ${error.message}. Trying next provider.`);
+        lastError = error;
       }
-    } catch (error) {
-      console.warn(`Orchestrator provider execution error: ${error.message}. Routing to local high-fidelity fallback.`);
-      errorMessage = error.message;
-      status = 'fallback';
+    }
+    if (!result) {
+      if (lastError) { errorMessage = lastError.message; status = 'fallback'; }
       result = await generateLocal({ prompt, systemInstruction, feature, variables: { ...variables, brandVoice: memory.brandVoice || variables.brandVoice, tone: memory.brandVoice || variables.tone, topic: variables.topic || prompt.slice(0, 50) } });
     }
 

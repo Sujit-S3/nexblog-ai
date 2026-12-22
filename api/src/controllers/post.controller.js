@@ -14,9 +14,9 @@ export const create = async (req, res, next) => {
     .toLowerCase()
     .replace(/[^a-zA-Z0-9-]/g, '');
   const newPost = new Post({
-    ...req.body,
-    slug,
-    userId: req.user.id,
+    title: req.body.title, content: req.body.content,
+    category: req.body.category, image: req.body.image,
+    slug, userId: req.user.id,
   });
   try {
     const savedPost = await newPost.save();
@@ -29,7 +29,7 @@ export const create = async (req, res, next) => {
 export const getposts = async (req, res, next) => {
   try {
     const startIndex = parseInt(req.query.startIndex) || 0;
-    const limit = parseInt(req.query.limit) || 9;
+    const limit = Math.min(Math.max(parseInt(req.query.limit) || 9, 1), 100);
     const sortDirection = req.query.order === 'asc' ? 1 : -1;
     const posts = await Post.find({
       ...(req.query.userId && { userId: req.query.userId }),

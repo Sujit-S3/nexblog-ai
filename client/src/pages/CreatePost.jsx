@@ -11,6 +11,7 @@ import {
   HiOutlineBookOpen, HiCheckCircle, HiPlusCircle
 } from 'react-icons/hi';
 import { apiClient } from '../lib/apiClient';
+import { sanitizeHtml } from '../lib/sanitize';
 
 // Editor Components
 import AISidebar from '../components/editor/AISidebar';
@@ -340,7 +341,7 @@ export default function CreatePost() {
                     </div>
                     <div className='p-6 bg-white/40 dark:bg-slate-950/40 overflow-y-auto max-h-[480px] prose dark:prose-invert max-w-none text-sm'>
                       <h2 className='text-2xl font-bold mb-4'>{formData.title || 'Untitled Draft'}</h2>
-                      <div dangerouslySetInnerHTML={{ __html: formData.content || '<p class="text-slate-400">Preview content will appear here...</p>' }} />
+                      <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(formData.content) || '<p class="text-slate-400">Preview content will appear here...</p>' }} />
                     </div>
                   </div>
                 )}

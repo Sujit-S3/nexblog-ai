@@ -1,6 +1,7 @@
 import bcryptjs from 'bcryptjs';
 import { errorHandler } from '../utils/error.js';
 import User from '../models/user.model.js';
+import { clearSession } from '../utils/authSession.js';
 
 export const test = (req, res) => {
   res.json({ message: 'API is working!' });
@@ -38,12 +39,11 @@ export const updateUser = async (req, res, next) => {
     const updatedUser = await User.findByIdAndUpdate(
       req.params.userId,
       {
-        $set: {
-          username: req.body.username,
-          email: req.body.email,
-          profilePicture: req.body.profilePicture,
-          password: req.body.password,
-        },
+        $set: Object.fromEntries(
+          ['username', 'email', 'profilePicture', 'password']
+            .filter((k) => req.body[k] !== undefined)
+            .map((k) => [k, req.body[k]])
+        ),
       },
       { new: true }
     );
@@ -68,9 +68,8 @@ export const deleteUser = async (req, res, next) => {
 
 export const signout = (req, res, next) => {
   try {
-    res
-      .clearCookie('access_token')
-      .status(200)
+    clearSession(res);
+    res.status(200)
       .json('User has been signed out');
   } catch (error) {
     next(error);

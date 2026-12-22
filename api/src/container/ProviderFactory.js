@@ -1,5 +1,6 @@
 import GeminiAdapter from '../ai/adapters/GeminiAdapter.js';
 import OpenAIAdapter from '../ai/adapters/OpenAIAdapter.js';
+import AnthropicAdapter from '../ai/adapters/AnthropicAdapter.js';
 import LocalAdapter from '../ai/adapters/LocalAdapter.js';
 import MongoVectorStoreAdapter from '../ai/adapters/MongoVectorStoreAdapter.js';
 import profileManager from '../config/profiles/ProfileManager.js';
@@ -26,6 +27,8 @@ class ProviderFactory {
         this.adapters.set(key, new GeminiAdapter());
       } else if (key === 'openai') {
         this.adapters.set(key, new OpenAIAdapter());
+      } else if (key === 'anthropic') {
+        this.adapters.set(key, new AnthropicAdapter());
       } else {
         this.adapters.set(key, new LocalAdapter());
       }
@@ -42,6 +45,9 @@ class ProviderFactory {
     }
     if (process.env.OPENAI_API_KEY) {
       return this.getProvider('openai');
+    }
+    if (process.env.ANTHROPIC_API_KEY) {
+      return this.getProvider('anthropic');
     }
     return this.getProvider('local');
   }
