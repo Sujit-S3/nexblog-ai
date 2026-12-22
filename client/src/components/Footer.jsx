@@ -16,9 +16,9 @@ const footerLinks = {
     { label: 'Contact', href: '#' },
   ],
   Legal: [
-    { label: 'Privacy Policy', href: '#' },
-    { label: 'Terms of Service', href: '#' },
-    { label: 'Cookie Policy', href: '#' },
+    { label: 'Privacy Policy', href: '/privacy' },
+    { label: 'Terms of Service', href: '/terms' },
+    { label: 'Data Deletion', href: '/data-deletion' },
   ],
 };
 
@@ -71,10 +71,17 @@ export default function Footer() {
               <ul className='space-y-3'>
                 {links.map(({ label, href }) => (
                   <li key={label}>
-                    <a href={href}
-                      className='text-sm text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200'>
-                      {label}
-                    </a>
+                    {href.startsWith('/') ? (
+                      <Link to={href}
+                        className='text-sm text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200'>
+                        {label}
+                      </Link>
+                    ) : (
+                      <a href={href}
+                        className='text-sm text-slate-500 dark:text-slate-400 hover:text-primary-600 dark:hover:text-primary-400 transition-colors duration-200'>
+                        {label}
+                      </a>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -22,6 +22,10 @@ const Search = lazy(() => import('./pages/Search'));
 const PageNotFound = lazy(() => import('./pages/PageNotFound'));
 const AIWorkspace = lazy(() => import('./pages/AIWorkspace'));
 const AIWorkflowStudio = lazy(() => import('./pages/AIWorkflowStudio'));
+// Public legal pages — must stay reachable without sign-in (Meta app review).
+const PrivacyPolicy = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicy })));
+const TermsOfService = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsOfService })));
+const DataDeletion = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.DataDeletion })));
 
 // Elegant Liquid Glass Loading Fallback during chunk transitions
 function PageLoader() {
@@ -56,6 +60,9 @@ export default function App() {
           <Route path='/sign-in' element={<SignIn />} />
           <Route path='/sign-up' element={<SignUp />} />
           <Route path='/search' element={<Search />} />
+          <Route path='/privacy' element={<PrivacyPolicy />} />
+          <Route path='/terms' element={<TermsOfService />} />
+          <Route path='/data-deletion' element={<DataDeletion />} />
           <Route element={<PrivateRoute />}>
             <Route path='/dashboard' element={<Dashboard />} />
             <Route path='/ai-workspace' element={<AIWorkspace />} />

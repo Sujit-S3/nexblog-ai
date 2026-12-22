@@ -231,9 +231,9 @@ export default function SignUp() {
             </Link>
           </p>
           <p className='mt-4 text-center text-xs text-slate-400 leading-relaxed'>
-            By creating an account, you agree to our{' '}
-            <a href='#' className='text-primary-500 hover:underline'>Terms</a> and{' '}
-            <a href='#' className='text-primary-500 hover:underline'>Privacy Policy</a>.
+            By continuing you agree to our{' '}
+            <Link to='/terms' className='text-primary-500 hover:underline'>Terms of Service</Link> and{' '}
+            <Link to='/privacy' className='text-primary-500 hover:underline'>Privacy Policy</Link>.
           </p>
         </div>
       </div>
