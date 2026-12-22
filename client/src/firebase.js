@@ -10,5 +10,16 @@ const firebaseConfig = {
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
-export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
-export const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null;
+// Never let a missing/invalid Firebase config crash the whole app:
+// Google sign-in hides itself, everything else keeps rendering.
+let app = null;
+try {
+  if (firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId) {
+    app = initializeApp(firebaseConfig);
+  }
+} catch (err) {
+  console.warn('Firebase initialization failed; Google sign-in disabled.', err);
+  app = null;
+}
+export const isFirebaseConfigured = Boolean(app);
+export { app };

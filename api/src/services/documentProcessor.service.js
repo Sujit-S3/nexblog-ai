@@ -1,7 +1,38 @@
-import { PDFParse } from 'pdf-parse';
 import mammoth from 'mammoth';
 import * as cheerio from 'cheerio';
 import crypto from 'crypto';
+
+// pdf-parse pulls in pdfjs-dist, which can crash at module-load time in
+// serverless runtimes (missing DOMMatrix/canvas/worker globals). It must
+// NEVER be imported at top level: a load failure there takes down every
+// route (health/auth/blog) with it. Load it lazily, only when a PDF is
+// actually ingested, and surface a clear 503 for that request alone.
+let pdfParseModulePromise = null;
+
+const pdfUnavailableError = (cause) => {
+  const error = new Error(
+    'PDF parsing is unavailable in this deployment environment. '
+    + 'Other document types (DOCX, Markdown, text, URL) still work.'
+  );
+  error.statusCode = 503;
+  error.code = 'PDF_PARSER_UNAVAILABLE';
+  error.cause = cause;
+  return error;
+};
+
+const loadPDFParse = async () => {
+  if (!pdfParseModulePromise) {
+    pdfParseModulePromise = import('pdf-parse').catch((err) => {
+      pdfParseModulePromise = null; // allow a later retry
+      throw pdfUnavailableError(err);
+    });
+  }
+  const mod = await pdfParseModulePromise;
+  return mod.PDFParse;
+};
+
+const isPdfEnvironmentError = (err) => /DOMMatrix|Path2D|ImageData|canvas|worker|Cannot find (module|package)|ERR_MODULE_NOT_FOUND/i
+  .test(`${err?.name || ''} ${err?.message || ''}`);
 
 export const documentProcessor = {
   /**
@@ -14,10 +45,19 @@ export const documentProcessor = {
     let pageCount = 1;
 
     if (fileType === 'pdf') {
-      const parser = new PDFParse({ data: buffer });
-      const data = await parser.getText();
-      text = data.text || '';
-      pageCount = data.pages?.length || 1;
+      const PDFParse = await loadPDFParse();
+      let parser;
+      try {
+        parser = new PDFParse({ data: buffer });
+        const data = await parser.getText();
+        text = data.text || '';
+        pageCount = data.pages?.length || 1;
+      } catch (err) {
+        if (isPdfEnvironmentError(err)) throw pdfUnavailableError(err);
+        throw err;
+      } finally {
+        await parser?.destroy?.().catch(() => {});
+      }
     } else if (fileType === 'docx') {
       const docxData = await mammoth.extractRawText({ buffer });
       text = docxData.value || '';

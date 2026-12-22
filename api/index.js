@@ -152,11 +152,14 @@ app.use('/api/ai', connectMiddleware, (req, res, next) => {
 // 7. Standardized Global Error Handler Middleware
 app.use(globalErrorHandler);
 
-if (process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'testing') {
+// Only bind a port for long-running servers. On Vercel the exported app is
+// invoked as a serverless function; listening (and an unhandled connectDB
+// rejection) there can crash the function before it serves any route.
+if (process.env.NODE_ENV !== 'test' && process.env.NODE_ENV !== 'testing' && !process.env.VERCEL) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
-    connectDB();
+    connectDB().catch(() => { /* already logged; routes report 503/degraded */ });
     registerKnowledgeWorker();
   });
 }

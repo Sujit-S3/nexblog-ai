@@ -13,36 +13,13 @@ export default defineConfig({
   },
   plugins: [react()],
   build: {
-    chunkSizeWarningLimit: 500,
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react-quill') || id.includes('quill')) {
-              return 'editor-vendor';
-            }
-            if (id.includes('@splinetool') || id.includes('react-spline')) {
-              return 'spline-vendor';
-            }
-            if (id.includes('framer-motion')) {
-              return 'motion-vendor';
-            }
-            if (id.includes('react-icons') || id.includes('lucide-react')) {
-              return 'icons-vendor';
-            }
-            if (id.includes('reactflow') || id.includes('xyflow')) {
-              return 'flow-vendor';
-            }
-            if (id.includes('react-circular-progressbar')) {
-              return 'charts-vendor';
-            }
-            if (id.includes('react') || id.includes('react-dom') || id.includes('react-router-dom') || id.includes('redux') || id.includes('@reduxjs')) {
-              return 'react-vendor';
-            }
-            return 'vendor';
-          }
-        },
-      },
-    },
+    // No manualChunks: hand-splitting the React ecosystem (react, scheduler,
+    // react-router/@remix-run, react-redux/use-sync-external-store) across
+    // vendor chunks created circular chunk imports that crashed at module
+    // evaluation in production ("Cannot read properties of undefined
+    // (reading 'useSyncExternalStore')"), rendering a blank page. It also
+    // pulled the lazy Spline chunk into the entry graph. Rollup's default
+    // splitting keeps lazy routes (incl. Spline) lazy without cycles.
+    chunkSizeWarningLimit: 1000,
   },
 });
