@@ -31,6 +31,23 @@ router.get('/', async (req, res) => {
     timestamp: new Date().toISOString(),
     version: '3.2.5',
     profile: profileManager.getProfileName(),
+    platforms: {
+      mongodb: { configured: Boolean(process.env.MONGO), reachable: isMongoHealthy },
+      redis: { configured: Boolean(process.env.REDIS_URL), queueProvider: queueManager.getQueueProvider().constructor.name, fallback: process.env.REDIS_URL ? null : 'in-memory queue' },
+      ai: {
+        gemini: Boolean(process.env.GEMINI_API_KEY),
+        openai: Boolean(process.env.OPENAI_API_KEY),
+        anthropic: Boolean(process.env.ANTHROPIC_API_KEY),
+        default: aiProvider.providerName,
+      },
+      auth: {
+        email: true,
+        google: Boolean(process.env.FIREBASE_PROJECT_ID),
+        facebook: Boolean(process.env.META_APP_ID && process.env.META_APP_SECRET && process.env.META_REDIRECT_URI),
+        instagram: Boolean(process.env.INSTAGRAM_APP_ID && process.env.INSTAGRAM_APP_SECRET && process.env.INSTAGRAM_REDIRECT_URI),
+      },
+      firebaseClient: 'configured in the client project via VITE_FIREBASE_* (not visible to the API)',
+    },
     subsystems: {
       mongodb: {
         status: isMongoHealthy ? 'healthy' : 'disconnected',

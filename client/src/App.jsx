@@ -1,4 +1,7 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { signInSuccess } from './redux/user/userSlice';
+import { apiClient } from './lib/apiClient';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -33,6 +36,15 @@ function PageLoader() {
 }
 
 export default function App() {
+  const dispatch = useDispatch();
+  const { currentUser } = useSelector((state) => state.user);
+  useEffect(() => {
+    // Restore session from the httpOnly cookie (e.g. after Facebook/Instagram redirect).
+    if (!currentUser) {
+      apiClient.get('/api/auth/me').then((u) => dispatch(signInSuccess(u))).catch(() => {});
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <BrowserRouter>
       <ScrollToTop />

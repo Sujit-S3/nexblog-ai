@@ -12,6 +12,7 @@ const getBaseUrl = () => {
   return backendUrl || '';
 };
 
+export const getBackendUrl = getBaseUrl;
 export const apiClient = async (endpoint, customConfig = {}) => {
   const baseUrl = getBaseUrl();
   const url = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;

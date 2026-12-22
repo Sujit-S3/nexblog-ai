@@ -4,6 +4,7 @@ import CommentSection from '../components/CommentSection';
 import PostCard from '../components/PostCard';
 import { HiArrowLeft, HiClock, HiCalendar, HiTag, HiSparkles } from 'react-icons/hi';
 import { apiClient } from '../lib/apiClient';
+import { sanitizeHtml } from '../lib/sanitize';
 
 export default function PostPage() {
   const { postSlug } = useParams();
@@ -113,7 +114,7 @@ export default function PostPage() {
       <div className='max-w-3xl mx-auto px-4 sm:px-6 pb-16'>
         <article
           className='post-content'
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
         />
 
         {/* AI Notice */}

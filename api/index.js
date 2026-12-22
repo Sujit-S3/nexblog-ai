@@ -43,63 +43,34 @@ app.use(securityHeaders);
 app.use(observabilityMiddleware);
 app.use(generalLimiter);
 
-// CORS configuration
-// ALLOWED_ORIGINS lets each deployment add its production frontend domain
-// without a code change (comma-separated, e.g. "https://myblog.com,https://www.myblog.com").
-const extraOrigins = (process.env.ALLOWED_ORIGINS || '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// CORS: exact allowlist only. Production origins come from ALLOWED_ORIGINS
+// (comma-separated). Localhost is allowed only outside production. No
+// wildcard *.vercel.app / substring matching (credentials are enabled).
+const isProd = process.env.NODE_ENV === 'production';
+const allowedOrigins = new Set([
+  ...(isProd ? [] : ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:3000', 'http://127.0.0.1:3000']),
+  ...(process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim().replace(/\/$/, '')).filter(Boolean),
+  ...(process.env.CLIENT_URL ? [process.env.CLIENT_URL.replace(/\/$/, '')] : []),
+]);
+export const isOriginAllowed = (origin) => !origin || allowedOrigins.has(origin.replace(/\/$/, ''));
+app.use(cors({
+  origin: (origin, callback) => callback(isOriginAllowed(origin) ? null : new Error('Not allowed by CORS'), isOriginAllowed(origin)),
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-requested-with', 'Accept', 'X-Request-Id'],
+}));
 
-const allowedOrigins = [
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-  'http://127.0.0.1:3000',
-  'https://blog.100jsprojects.com',
-  'https://mern-blog-client-steel.vercel.app',
-  ...extraOrigins,
-];
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin) return callback(null, true);
-      if (
-        allowedOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app') ||
-        origin.includes('localhost') ||
-        origin.includes('127.0.0.1')
-      ) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'x-requested-with', 'Accept', 'X-Request-Id'],
-  })
-);
-
-let isConnected = false;
+let connectPromise = null;
 const connectDB = async () => {
-  if (isConnected) return;
-
-  try {
-    await mongoose.connect(process.env.MONGO, {
-      serverSelectionTimeoutMS: 10000,
-      socketTimeoutMS: 45000,
-      maxPoolSize: 10,
-      minPoolSize: 1,
-    });
-    isConnected = true;
-    console.log('✅ Connected to MongoDB');
-  } catch (err) {
-    console.log('❌ MongoDB connection error:', err.message);
-    isConnected = false;
-    throw err;
+  if (mongoose.connection.readyState === 1) return;
+  if (!connectPromise) {
+    connectPromise = mongoose.connect(process.env.MONGO, {
+      serverSelectionTimeoutMS: 10000, socketTimeoutMS: 45000, maxPoolSize: 10, minPoolSize: 1,
+    }).then(() => console.log('✅ Connected to MongoDB'))
+      .catch((err) => { console.log('❌ MongoDB connection error:', err.message); throw err; })
+      .finally(() => { connectPromise = null; });
   }
+  return connectPromise;
 };
 
 app.use(express.json());
@@ -111,9 +82,7 @@ const connectMiddleware = async (req, res, next) => {
     await connectDB();
     next();
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: 'Database connection failed' });
+    res.status(503).json({ success: false, message: 'Database unavailable. Check MONGO / MongoDB Atlas network access.' });
   }
 };
 
@@ -125,7 +94,8 @@ app.get('/api/test', (req, res) => {
   res.json({ message: 'API is working!', timestamp: new Date() });
 });
 
-app.get('/api/debug', (req, res) => {
+app.get('/api/debug', (req, res, next) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ success: false, message: 'Not found' });
   res.json({
     message: 'Debug info',
     nodeEnv: process.env.NODE_ENV,
@@ -136,6 +106,7 @@ app.get('/api/debug', (req, res) => {
 });
 
 app.get('/api/debug-db', async (req, res) => {
+  if (process.env.NODE_ENV === 'production') return res.status(404).json({ success: false, message: 'Not found' });
   try {
     await connectDB();
     res.json({
@@ -160,8 +131,9 @@ app.use('/api/v1/workflows', connectMiddleware, workflowsV1Routes);
 app.use('/api/v1/evaluation', connectMiddleware, evaluationV1Routes);
 app.use('/api/v1/verification', connectMiddleware, verificationV1Routes);
 app.use('/api/v1/jobs', connectMiddleware, jobsV1Routes);
-app.use('/api/v1/health', connectMiddleware, healthV1Routes);
-app.use('/api/health', connectMiddleware, healthV1Routes); // Top-level health alias
+const optionalConnect = async (req, res, next) => { try { await connectDB(); } catch { /* health reports degraded */ } next(); };
+app.use('/api/v1/health', optionalConnect, healthV1Routes);
+app.use('/api/health', optionalConnect, healthV1Routes); // Top-level health alias (no DB gate: reports degraded state)
 
 // 5. Core User & Blog Domain Routes
 app.use('/api/user', connectMiddleware, userRoutes);

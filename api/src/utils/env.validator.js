@@ -16,6 +16,19 @@ const envSchema = z.object({
   // Optional Redis & Queue URLs
   REDIS_URL: z.string().optional(),
   DEPLOYMENT_PROFILE: z.string().optional(),
+  ALLOWED_ORIGINS: z.string().optional(),
+  CLIENT_URL: z.string().optional(),
+  FIREBASE_PROJECT_ID: z.string().optional(),
+  META_APP_ID: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  META_REDIRECT_URI: z.string().optional(),
+  META_GRAPH_VERSION: z.string().optional(),
+  INSTAGRAM_APP_ID: z.string().optional(),
+  INSTAGRAM_APP_SECRET: z.string().optional(),
+  INSTAGRAM_REDIRECT_URI: z.string().optional(),
+  USE_ATLAS_VECTOR: z.string().optional(),
+  ATLAS_VECTOR_INDEX: z.string().optional(),
+  DISABLE_SEMANTIC_CACHE: z.string().optional(),
 });
 
 /**

@@ -1,5 +1,6 @@
 import request from 'supertest';
-import app from '../../index.js';
+import { MongoMemoryServer } from 'mongodb-memory-server';
+let app; let mongoServer;
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import queueManager from '../../src/services/queue/QueueManager.js';
@@ -8,17 +9,22 @@ describe('Versioned API (/api/v1) Integration Tests', () => {
   let server;
   let tokenCookie;
 
-  beforeAll((done) => {
-    process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-key-for-integration';
+  beforeAll(async () => {
+    mongoServer = await MongoMemoryServer.create();
+    process.env.MONGO = mongoServer.getUri();
+    process.env.JWT_SECRET = 'test-secret-key-for-integration-tests';
+    process.env.NODE_ENV = 'test';
+    app = (await import('../../index.js')).default;
     const token = jwt.sign({ id: 'test-user-id', isAdmin: true }, process.env.JWT_SECRET, { expiresIn: '1h' });
     tokenCookie = `access_token=${token}`;
-    server = app.listen(0, () => done());
-  });
+    server = app.listen(0);
+  }, 120000);
 
   afterAll(async () => {
     await queueManager.getQueueProvider().shutdown();
     if (server) await new Promise((resolve) => server.close(resolve));
     await mongoose.connection.close();
+    if (mongoServer) await mongoServer.stop();
   });
 
   test('GET /api/v1/health returns standardized health envelope with subsystem diagnostics', async () => {

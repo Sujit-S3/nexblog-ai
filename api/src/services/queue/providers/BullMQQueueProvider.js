@@ -1,5 +1,15 @@
 import JobQueueProvider from '../JobQueueProvider.interface.js';
 import memoryQueueProvider from './MemoryQueueProvider.js';
+export function redisConnection(url) {
+  try {
+    const u = new URL(url);
+    return { host: u.hostname, port: Number(u.port || 6379),
+      ...(u.username ? { username: decodeURIComponent(u.username) } : {}),
+      ...(u.password ? { password: decodeURIComponent(u.password) } : {}),
+      ...(u.protocol === 'rediss:' ? { tls: {} } : {}),
+      maxRetriesPerRequest: null };
+  } catch { return { url }; }
+}
 
 /**
  * BullMQQueueProvider
@@ -26,7 +36,7 @@ export class BullMQQueueProvider extends JobQueueProvider {
       // Dynamic import of BullMQ if available
       const { Queue } = await import('bullmq');
       if (!this.queues.has(queueName)) {
-        this.queues.set(queueName, new Queue(queueName, { connection: { url: this.redisUrl } }));
+        this.queues.set(queueName, new Queue(queueName, { connection: redisConnection(this.redisUrl) }));
       }
       const queue = this.queues.get(queueName);
       const job = await queue.add(options.jobName || queueName, payload, {
@@ -53,7 +63,7 @@ export class BullMQQueueProvider extends JobQueueProvider {
           const progressCallback = (pct) => job.updateProgress(pct);
           return handler(job.data, progressCallback, job);
         },
-        { connection: { url: this.redisUrl } }
+        { connection: redisConnection(this.redisUrl) }
       );
 
       worker.on('failed', (job, err) => {
