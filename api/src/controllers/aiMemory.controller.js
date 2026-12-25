@@ -49,7 +49,7 @@ export const updateMemory = async (req, res, next) => {
           customInstructions: customInstructions || 'Avoid generic marketing fluff or repetitive filler. Prioritize concrete architectural insights and code specifications.',
         },
       },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     );
 
     return res.status(200).json({ success: true, memory, message: 'AI Memory Profile synchronized.' });
