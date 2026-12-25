@@ -65,7 +65,7 @@ export class LocalCosineVectorStore extends EmbeddingStoreProvider {
   }
 
   async update(chunkId, data) {
-    const updated = await KnowledgeChunk.findByIdAndUpdate(chunkId, { $set: data }, { new: true }).lean();
+    const updated = await KnowledgeChunk.findByIdAndUpdate(chunkId, { $set: data }, { returnDocument: 'after' }).lean();
     return updated;
   }
 

@@ -538,7 +538,7 @@ export const saveWorkflow = async (req, res, next) => {
       workflow = await AiWorkflow.findOneAndUpdate(
         { _id: workflowId, userId },
         { title, description, nodes, startNodeId: startNodeId || nodes[0].nodeId },
-        { new: true }
+        { returnDocument: 'after' }
       );
     } else {
       workflow = await AiWorkflow.create({

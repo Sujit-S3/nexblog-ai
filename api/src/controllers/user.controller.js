@@ -52,7 +52,7 @@ export const updateUser = async (req, res, next) => {
             .map((k) => [k, req.body[k]])
         ),
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     const { password, ...rest } = updatedUser._doc;
     res.status(200).json(rest);
@@ -85,7 +85,8 @@ export const deleteUser = async (req, res, next) => {
     await Comment.updateMany(
       { likes: userId },
       [{ $set: { likes: { $filter: { input: '$likes', cond: { $ne: ['$$this', userId] } } } } },
-       { $set: { numberOfLikes: { $size: '$likes' } } }]
+       { $set: { numberOfLikes: { $size: '$likes' } } }],
+      { updatePipeline: true }
     );
     await User.findByIdAndDelete(userId);
     if (req.user.id === userId) clearSession(res);

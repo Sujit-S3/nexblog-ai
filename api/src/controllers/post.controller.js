@@ -106,7 +106,7 @@ export const updatepost = async (req, res, next) => {
           image: req.body.image,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     res.status(200).json(updatedPost);
   } catch (error) {

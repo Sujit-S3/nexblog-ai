@@ -223,6 +223,9 @@ describe('open registration for all users', () => {
     const post = await new Post({ userId, title: 'Mine', slug: 'mine-delete-test', content: 'hello' }).save();
     await new Comment({ userId, postId: String(post._id), content: 'my comment' }).save();
     await new Comment({ userId: String(other._id), postId: String(post._id), content: 'other on my post', likes: [userId], numberOfLikes: 1 }).save();
+    const otherId = String(other._id);
+    const otherPost = await new Post({ userId: otherId, title: 'Other', slug: 'other-delete-test', content: 'hello' }).save();
+    const preservedComment = await new Comment({ userId: otherId, postId: String(otherPost._id), content: 'keep this', likes: [userId, otherId], numberOfLikes: 2 }).save();
     await new KnowledgeDocument({ userId, title: 'Doc', source: 'test', fileType: 'txt', checksum: 'abc123' }).save();
 
     const res = await agent.delete(`/api/user/delete/${userId}`);
@@ -232,6 +235,9 @@ describe('open registration for all users', () => {
     expect(await Comment.findOne({ userId })).toBeNull();
     expect(await Comment.findOne({ postId: String(post._id) })).toBeNull();
     expect(await KnowledgeDocument.findOne({ userId })).toBeNull();
+    const preserved = await Comment.findById(preservedComment._id);
+    expect(preserved.likes).toEqual([otherId]);
+    expect(preserved.numberOfLikes).toBe(1);
     expect(await User.findOne({ email: 'public@example.com' })).not.toBeNull();
     // Session cookie cleared: /me no longer authenticates.
     expect((await agent.get('/api/auth/me')).status).toBe(401);

@@ -119,7 +119,7 @@ class FeatureFlagService {
         rolloutPercentage: options.rolloutPercentage !== undefined ? options.rolloutPercentage : 100,
         updatedBy: options.updatedBy || 'system',
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     // Invalidate local cache
