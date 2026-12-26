@@ -10,43 +10,43 @@ const FEATURES = [
     icon: HiSparkles,
     gradient: 'from-primary-500 via-indigo-600 to-secondary-500',
     badge: 'AI Neural Core',
-    title: 'Multi-Model AI Writing Engine',
-    description: 'Switch seamlessly between specialized generative models for authoritative executive drafting, punchy viral hooks, deep technical breakdowns, and academic structural synthesis.',
+    title: 'AI-Assisted Writing',
+    description: 'Generate and rewrite drafts, choose writing tones, and translate text using a configured provider.',
   },
   {
     icon: HiChartBar,
     gradient: 'from-emerald-500 via-teal-600 to-cyan-600',
     badge: 'Real-Time SEO',
-    title: 'Autonomous Keyword & SERP Intelligence',
-    description: 'Our real-time scoring engine checks target keyword density, semantic LSI saturation, heading hierarchy, and meta descriptions as you type to guarantee top SERP rankings.',
+    title: 'SEO and Editorial Checks',
+    description: 'Request SEO feedback and suggestions for your draft. Scores are guidance, not a Google ranking guarantee.',
   },
   {
     icon: HiLightningBolt,
     gradient: 'from-amber-500 via-orange-600 to-rose-600',
-    badge: 'Blazing Velocity',
-    title: 'Liquid Glass Distraction-Free Editor',
-    description: 'Engineered for flow state with zero visual clutter. Features instant autosave, Markdown shortcuts, floating command palettes, and custom typographic themes.',
+    badge: 'Writing Tools',
+    title: 'Article Editor',
+    description: 'Compose posts in the rich-text editor and use the AI workspace to prepare and refine text.',
   },
   {
     icon: HiAnnotation,
     gradient: 'from-pink-500 via-rose-600 to-purple-600',
-    badge: 'Smart Community',
-    title: 'AI-Moderated Discussion & Engagement',
-    description: 'Foster vibrant reader communities with threaded responses and automated toxic speech filtering. Reward loyal readers with verified member badges.',
+    badge: 'Discussion',
+    title: 'Article Comments',
+    description: 'Explore published articles and participate in comments with a signed-in account.',
   },
   {
     icon: HiShieldCheck,
     gradient: 'from-blue-600 via-indigo-600 to-primary-600',
-    badge: 'Enterprise Grade',
-    title: 'Zero-Knowledge Cryptographic Isolation',
-    description: 'Every article, draft, and media payload is encrypted with hardware security modules. Strict role-based access control keeps your proprietary intellectual property pristine.',
+    badge: 'Access Control',
+    title: 'Authenticated Workspace',
+    description: 'AI endpoints require authentication, and administrative post management is restricted by role. Review the privacy policy before sharing sensitive material.',
   },
   {
     icon: HiGlobeAlt,
     gradient: 'from-purple-600 via-fuchsia-600 to-pink-600',
-    badge: 'Omni-Channel',
-    title: 'One-Click Global Syndication & Export',
-    description: 'Publish simultaneously to your branded domain, Medium, Dev.to, and Hashnode. Export cleanly to PDF, HTML, or raw Markdown with full frontmatter metadata.',
+    badge: 'Editorial Workflow',
+    title: 'Knowledge and Workflow Studio',
+    description: 'Manage knowledge documents, save AI workflow configurations and run them using available provider services.',
   },
 ];
 
@@ -75,8 +75,8 @@ export default function FeaturesSection() {
             transition={{ delay: 0.1 }}
             className="font-heading text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-6 leading-tight"
           >
-            Engineered for the top 1% of <br />
-            <span className="gradient-brand-text">Modern Creators & SaaS Brands</span>
+            Tools for <br />
+            <span className="gradient-brand-text">Writers &amp; Technical Teams</span>
           </motion.h2>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -85,7 +85,7 @@ export default function FeaturesSection() {
             transition={{ delay: 0.2 }}
             className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed"
           >
-            Every tool in the NexBlog AI flagship suite is built to eliminate technical overhead so you can focus purely on authoritative storytelling and audience growth.
+            Explore the implemented writing, research and publishing tools. Provider-specific features depend on configuration and availability.
           </motion.p>
         </div>
 

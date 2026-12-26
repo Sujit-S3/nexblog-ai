@@ -13,25 +13,25 @@ const STEPS = [
   },
   {
     step: '02',
-    title: 'Autonomous Volumetric Drafting',
-    subtitle: 'AI neural models generate a structured foundation',
-    description: 'Our dual-mode LLM engine constructs a comprehensive 1,500+ word draft complete with engaging introductions, formatted Markdown tables, and structured H2/H3 semantic headers.',
+    title: 'AI-Assisted Drafting',
+    subtitle: 'Generate a starting point for editorial review',
+    description: 'Request a draft from an available AI provider. Review its structure, content and claims before using it.',
     icon: HiSparkles,
     badge: 'Generation Phase',
   },
   {
     step: '03',
-    title: 'Real-Time SEO & Linguistic Polish',
-    subtitle: 'Instant keyword saturation & readability verification',
-    description: 'Our real-time SEO scoring panel checks entity density, passive voice ratio, and Flesch-Kincaid readability while you make quick personal touches in the Liquid Glass editor.',
+    title: 'SEO & Editorial Review',
+    subtitle: 'Request feedback on the draft',
+    description: 'Request SEO and grammar feedback, review knowledge context, and edit the draft manually.',
     icon: HiDocumentSearch,
     badge: 'Optimization Phase',
   },
   {
     step: '04',
-    title: 'Omni-Channel Syndication & Studio Sync',
-    subtitle: 'Publish instantly across web and global newsletters',
-    description: 'With one click, deploy your flagship article directly to your custom domain, syndicate to developer platforms, and automatically dispatch email notification summaries to subscribed members.',
+    title: 'Review & Publish',
+    subtitle: 'Prepare a post for the blog',
+    description: 'Review AI output before publishing. Authorized authors can use the editor to create and manage blog posts.',
     icon: HiShare,
     badge: 'Publishing Phase',
   },
@@ -47,14 +47,14 @@ export default function WorkflowSection() {
         <div className="text-center max-w-3xl mx-auto mb-20">
           <span className="badge-primary mb-4 inline-flex items-center gap-1.5">
             <HiCheckCircle className="w-4 h-4 text-primary-500" />
-            <span>Autonomous Publishing Pipeline</span>
+            <span>Editorial Workflow</span>
           </span>
           <h2 className="font-heading text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white tracking-tight mb-6 leading-tight">
             How NexBlog AI transforms <br />
-            <span className="gradient-brand-text">Raw Thoughts into Viral Authority</span>
+            <span className="gradient-brand-text">Ideas into Reviewed Articles</span>
           </h2>
           <p className="text-lg text-slate-600 dark:text-slate-400 font-medium">
-            Experience our streamlined 4-stage kinetic workflow engineered for maximum publishing velocity.
+            Explore an illustrated four-stage editorial workflow; use the signed-in workspace to perform actual AI tasks.
           </p>
         </div>
 
@@ -119,7 +119,7 @@ export default function WorkflowSection() {
               <div>
                 <div className="flex items-center justify-between mb-8">
                   <span className="badge-primary text-xs font-bold px-3 py-1">Stage {STEPS[activeStep].step} Active</span>
-                  <span className="text-xs font-mono text-slate-400 uppercase">nexblog-pipeline-v2.engine</span>
+                  <span className="text-xs font-mono text-slate-400 uppercase">Workflow illustration</span>
                 </div>
 
                 <div className="w-16 h-16 gradient-brand rounded-3xl flex items-center justify-center mb-6 shadow-glow">

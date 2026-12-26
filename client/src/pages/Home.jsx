@@ -8,13 +8,8 @@ import PostCard from '../components/PostCard';
 // Flagship Landing Components
 import SmoothScrollProvider from '../components/landing/SmoothScrollProvider';
 import HeroSection from '../components/landing/HeroSection';
-import TrustedMarquee from '../components/landing/TrustedMarquee';
 import FeaturesSection from '../components/landing/FeaturesSection';
-import InteractiveAIDemo from '../components/landing/InteractiveAIDemo';
 import WorkflowSection from '../components/landing/WorkflowSection';
-import DashboardPreviewSection from '../components/landing/DashboardPreviewSection';
-import PricingSection from '../components/landing/PricingSection';
-import TestimonialsSection from '../components/landing/TestimonialsSection';
 import FAQSection from '../components/landing/FAQSection';
 
 // ─── Recent Articles Showcase ─────────────────────────────────────────
@@ -69,10 +64,10 @@ function FlagshipCTABanner() {
               <HiSparkles className="w-7 h-7 text-white" />
             </div>
             <h2 className="font-heading text-4xl sm:text-5xl font-black mb-6 leading-tight">
-              Ready to experience the future of autonomous publishing?
+              Ready to explore AI-assisted publishing?
             </h2>
             <p className="text-lg text-white/90 mb-10 font-medium leading-relaxed">
-              Launch your free workspace right now. No credit card required. Instant access to our flagship AI drafting and Liquid Glass suite.
+              Sign in to explore drafting, research and editorial workflows. AI features depend on available provider configuration and quotas.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -80,7 +75,7 @@ function FlagshipCTABanner() {
                 id="cta-banner-primary-btn"
                 className="px-10 py-4 bg-white text-primary-700 rounded-2xl font-black text-base shadow-lg hover:bg-slate-100 hover:scale-105 transition-all flex items-center justify-center gap-2"
               >
-                <span>{currentUser ? "✨ Open AI Studio Workspace" : "Launch Free Studio"}</span>
+                <span>{currentUser ? "✨ Open AI Studio Workspace" : "Create an account"}</span>
                 <HiArrowRight className="w-5 h-5" />
               </Link>
               <Link
@@ -119,14 +114,9 @@ export default function Home() {
     <SmoothScrollProvider>
       <main className="min-h-screen bg-surface dark:bg-surface-dark text-slate-900 dark:text-white">
         <HeroSection />
-        <TrustedMarquee />
         <FeaturesSection />
-        <InteractiveAIDemo />
         <WorkflowSection />
-        <DashboardPreviewSection />
         <RecentArticlesSection posts={posts} />
-        <PricingSection />
-        <TestimonialsSection />
         <FAQSection />
         <FlagshipCTABanner />
       </main>

@@ -100,12 +100,12 @@ function NeuralParticleCanvas() {
 
 // ─── Animated Terminal Stream ────────────────────────────────────────
 const TERMINAL_LINES = [
-  { prefix: 'nexblog-os$', text: ' initialize-kernel --mode hexagonal-v3.2.5', type: 'command' },
-  { prefix: '[system]', text: ' Loading ProviderFactory & MongoVectorStoreAdapter (64d embeddings)...', type: 'info' },
-  { prefix: '[system]', text: ' Background Queue: BullMQ Redis worker registered (DLQ active)...', type: 'info' },
-  { prefix: 'copilot$', text: ' rag-search --query "concentric rings domain ports" --topK 5', type: 'command' },
-  { prefix: '[ai]', text: ' Synthesizing technical breakdown with verifiable vector citations [Source 1 - L12]...', type: 'success' },
-  { prefix: '[status]', text: ' ✓ All claims verified against engineering knowledge anchors.', type: 'highlight' },
+  { prefix: 'nexblog-os$', text: ' choose a writing task', type: 'command' },
+  { prefix: '[system]', text: ' retrieve relevant knowledge when available', type: 'info' },
+  { prefix: '[system]', text: ' generate using a configured AI provider', type: 'info' },
+  { prefix: 'copilot$', text: ' review the draft and source context', type: 'command' },
+  { prefix: '[ai]', text: ' draft prepared for human review', type: 'success' },
+  { prefix: '[status]', text: ' Check facts and citations before publishing.', type: 'highlight' },
 ];
 
 function AnimatedTerminal() {
@@ -136,12 +136,12 @@ function AnimatedTerminal() {
           <div className="w-3 h-3 rounded-full bg-yellow-400/80 shadow-sm" />
           <div className="w-3 h-3 rounded-full bg-green-400/80 shadow-sm" />
           <span className="ml-2 font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5 text-[11px]">
-            <HiTerminal className="w-3.5 h-3.5 text-primary-500" /> nexblog-ai-kernel.sh
+            <HiTerminal className="w-3.5 h-3.5 text-primary-500" /> Illustrative workflow
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider">Connected</span>
+          <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold uppercase tracking-wider">Illustration only</span>
         </div>
       </div>
 
@@ -257,9 +257,9 @@ export default function HeroSection() {
           transition={{ duration: 0.7, delay: 0.1 }}
           className="font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.05] max-w-5xl mx-auto mb-8"
         >
-          The Next Evolution of <br />
+          NexBlog AI <br />
           <span className="gradient-brand-text relative inline-block">
-            AI Knowledge OS
+            Knowledge &amp; Content Workspace
             <motion.span
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
@@ -276,7 +276,7 @@ export default function HeroSection() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="text-lg sm:text-xl md:text-2xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto mb-12 font-medium leading-relaxed"
         >
-          Unite technical documentation, hybrid RAG vector search, multi-model AI workflows, and verifiable content generation for engineering & product teams.
+          Draft, research and refine articles with AI-assisted workflows. Use your knowledge documents for context and review generated content before publishing.
         </motion.p>
 
         {/* CTA Buttons */}
@@ -291,7 +291,7 @@ export default function HeroSection() {
             id="hero-primary-cta"
             className="btn-primary px-10 py-4 text-lg font-bold shadow-glow flex items-center justify-center gap-3 w-full sm:w-auto group"
           >
-            <span>{currentUser ? "✨ Open AI Studio Workspace" : "Launch AI Studio Free"}</span>
+            <span>{currentUser ? "✨ Open AI Studio Workspace" : "Create an account"}</span>
             <HiArrowRight className="w-5 h-5 group-hover:translate-x-1.5 transition-transform" />
           </Link>
           <Link
@@ -324,7 +324,7 @@ export default function HeroSection() {
             </div>
             <div className="text-left">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Vector Knowledge</p>
-              <p className="text-sm font-heading font-extrabold text-slate-900 dark:text-white">64d Hybrid RAG</p>
+              <p className="text-sm font-heading font-extrabold text-slate-900 dark:text-white">Knowledge Retrieval</p>
             </div>
           </motion.div>
 
@@ -338,7 +338,7 @@ export default function HeroSection() {
             </div>
             <div className="text-left">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Claim Verification</p>
-              <p className="text-sm font-heading font-extrabold text-emerald-500">100% Factual Anchors</p>
+              <p className="text-sm font-heading font-extrabold text-emerald-500">Review Source Context</p>
             </div>
           </motion.div>
 
@@ -351,8 +351,8 @@ export default function HeroSection() {
               <HiLightningBolt className="w-5 h-5 text-white" />
             </div>
             <div className="text-left">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Background Queue</p>
-              <p className="text-sm font-heading font-extrabold text-slate-900 dark:text-white">BullMQ + DLQ Active</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Background Processing</p>
+              <p className="text-sm font-heading font-extrabold text-slate-900 dark:text-white">Optional Redis Queue</p>
             </div>
           </motion.div>
 
@@ -406,17 +406,7 @@ export default function HeroSection() {
                 <div className="p-4 rounded-2xl glass dark:glass-dark border border-slate-200/60 dark:border-slate-800 flex items-center justify-between text-left">
                   <div>
                     <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Engineering Teams</p>
-                    <p className="font-heading font-extrabold text-lg text-slate-900 dark:text-white">24,810+ Technical Users</p>
-                  </div>
-                  <div className="flex -space-x-2.5 overflow-hidden">
-                    {[
-                      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80',
-                      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=120&q=80',
-                      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=120&q=80',
-                      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&q=80',
-                    ].map((src, idx) => (
-                      <img key={idx} className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-slate-900 object-cover" src={src} alt="Creator avatar" />
-                    ))}
+                    <p className="font-heading font-extrabold text-lg text-slate-900 dark:text-white">Research → Draft → Review</p>
                   </div>
                 </div>
               </div>
@@ -427,9 +417,9 @@ export default function HeroSection() {
         {/* Bottom Metrics Bar */}
         <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto pt-10 border-t border-slate-200/60 dark:border-slate-800/80">
           {[
-            { metric: '100,000+', label: 'Technical Docs & Articles' },
-            { metric: '99.9%', label: 'Factual Claim Verification' },
-            { metric: '5× Faster', label: 'Engineering Workflow Velocity' },
+            { metric: 'Research', label: 'Knowledge-assisted drafting' },
+            { metric: 'Review', label: 'Verification tools' },
+            { metric: 'Workflows', label: 'Build and run steps' },
             { metric: 'Hexagonal', label: 'Strict Ports & Adapters Core' },
           ].map(({ metric, label }, i) => (
             <motion.div

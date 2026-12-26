@@ -4,24 +4,24 @@ import { HiChevronDown, HiQuestionMarkCircle } from 'react-icons/hi';
 
 const FAQ_ITEMS = [
   {
-    q: 'How does NexBlog AI ensure my generated content ranks well on Google and avoids AI penalties?',
-    a: 'NexBlog AI utilizes a multi-stage semantic indexing architecture. Our real-time SEO scoring engine evaluates over 40 ranking factors simultaneously while generating content, ensuring ideal keyword density, semantic entity structure, and active human-centered phrasing that adheres strictly to Google helpful content guidelines.',
+    q: 'What can I do with NexBlog AI?',
+    a: 'Sign in to request article drafts, rewrites, grammar and SEO suggestions, translation, research and knowledge-assisted writing. The workflow studio supports saving and running multi-step workflows.',
   },
   {
-    q: 'Can I connect my own custom domain to my NexBlog AI workspace?',
-    a: 'Yes! On Pro and Enterprise tiers, you can map your custom domain (e.g., blog.yourcompany.com) in under 60 seconds with automated SSL provisioning and edge CDN caching across 280+ global server nodes.',
+    q: 'Which AI provider is used?',
+    a: 'The platform supports configurable providers. Gemini is configured for the hosted service; responses depend on provider availability and quotas. Other providers require separate configuration.',
   },
   {
-    q: 'What underlying AI models power the autonomous drafting engine?',
-    a: 'Our platform intelligently orchestrates across multiple state-of-the-art models including OpenAI GPT-4o, Claude 3.5 Sonnet, and custom fine-tuned domain models depending on the specific task (e.g., technical code synthesis vs. conversational narrative hooks).',
+    q: 'Does the SEO score guarantee Google rankings?',
+    a: 'No. SEO feedback offers editorial suggestions. Search engines decide whether and where to index or rank content.',
   },
   {
-    q: 'Is my proprietary data and editorial intellectual property secure?',
-    a: 'Absolutely. All user payloads are encrypted at rest with hardware security modules and in transit via TLS 1.3. We operate under strict zero-data-retention agreements with our underlying model providers, meaning your drafts and data are never used to train external public AI models.',
+    q: 'Can I publish generated content automatically?',
+    a: 'Use the signed-in workspace to generate and review drafts. Authorized users can create and manage posts. Review generated facts and citations before publishing.',
   },
   {
-    q: 'Can I export my articles or migrate from WordPress/Medium?',
-    a: 'Yes. Our one-click migration suite imports existing articles with zero downtime. You can export any draft or published post at any time in raw Markdown, structured HTML, or clean PDF formats.',
+    q: 'What about privacy and data protection?',
+    a: 'AI endpoints require authentication. AI requests can be sent to a configured external provider; review the privacy policy and avoid submitting sensitive information without authorization.',
   },
 ];
 
