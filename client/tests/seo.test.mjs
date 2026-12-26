@@ -15,6 +15,7 @@ test('built landing page has own title, canonical, and discoverable metadata', (
   assert.match(html, /<title>NexBlog AI/);
   assert.ok(html.includes('href="' + root + '"'));
   assert.match(html, /name="robots" content="index, follow"/);
+  assert.match(html, /<meta\s+name="google-site-verification"\s+content="f0gH3EdxER4HdYvo-iZnZ-ftDA34wgXZ9e3e6dsen4g"\s*\/?\s*>/);
 });
 
 test('real crawler files are built and not rewritten to SPA HTML', () => {
