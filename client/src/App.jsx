@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { signInSuccess } from './redux/user/userSlice';
 import { apiClient } from './lib/apiClient';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import PrivateRoute from './components/PrivateRoute';
@@ -26,6 +26,30 @@ const AIWorkflowStudio = lazy(() => import('./pages/AIWorkflowStudio'));
 const PrivacyPolicy = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.PrivacyPolicy })));
 const TermsOfService = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.TermsOfService })));
 const DataDeletion = lazy(() => import('./pages/LegalPages').then((m) => ({ default: m.DataDeletion })));
+
+// Keep SPA navigation consistent with the hosting-layer noindex policy.
+// Deliberately index only the verified landing page until public articles have
+// trustworthy publication-specific metadata and visibility controls.
+function RouteMetadata() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const home = pathname === '/';
+    const robots = document.querySelector('meta[name="robots"]');
+    if (robots) robots.content = home ? 'index, follow' : 'noindex, follow';
+    const existing = document.querySelector('link[rel="canonical"]');
+    if (!home) {
+      existing?.remove();
+      document.title = 'NexBlog AI | Content Workspace';
+    } else {
+      const canonical = existing || document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.href = 'https://nexblog-eight.vercel.app/';
+      if (!existing) document.head.appendChild(canonical);
+      document.title = 'NexBlog AI | AI Writing, Knowledge & Content Workspace';
+    }
+  }, [pathname]);
+  return null;
+}
 
 // Elegant Liquid Glass Loading Fallback during chunk transitions
 function PageLoader() {
@@ -51,6 +75,7 @@ export default function App() {
   }, []);
   return (
     <BrowserRouter>
+      <RouteMetadata />
       <ScrollToTop />
       <Header />
       <Suspense fallback={<PageLoader />}>

@@ -89,6 +89,10 @@ jobs:
       - name: Build Vite Production Bundle
         run: npm --prefix client run build
 
+      - name: Verify built crawler files and noindex route policy
+        working-directory: client
+        run: node --test tests/seo.test.mjs
+
   security-scan:
     name: 4. OWASP Dependency Security Audit
     needs: build
