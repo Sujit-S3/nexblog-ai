@@ -35,3 +35,19 @@ test('all application and unknown routes remain reachable but have noindex respo
     assert.ok(noindex.some((rule) => rule.test(path)), path);
   }
 });
+
+test('public landing avoids placeholder social proof, price plans and fabricated telemetry', () => {
+  const home = read('../src/pages/Home.jsx');
+  const hero = read('../src/components/landing/HeroSection.jsx');
+  const about = read('../src/pages/About.jsx');
+  const features = read('../src/components/landing/FeaturesSection.jsx');
+  const faq = read('../src/components/landing/FAQSection.jsx');
+  const footer = read('../src/components/Footer.jsx');
+  assert.doesNotMatch(home, /<(TrustedMarquee|TestimonialsSection|PricingSection|InteractiveAIDemo|DashboardPreviewSection)\b/);
+  assert.match(hero, /Illustration only/);
+  assert.doesNotMatch(hero, /24,810|100,000\+|99\.9%|100% Factual/);
+  assert.doesNotMatch(about, /500 early access|10,000 articles|40\+ countries|free forever/);
+  assert.doesNotMatch(features + faq, /hardware security modules|zero-data-retention|guarantee top SERP rankings/i);
+  assert.doesNotMatch(footer, /href: '#'|newsletter-email/);
+  assert.match(faq, /depend on provider availability and quotas/);
+});
