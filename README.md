@@ -1,3 +1,15 @@
+<div align="center">
+
+# 📝 NexBlog AI
+
+**AI blogging + RAG knowledge base — live in production**
+
+![React](https://img.shields.io/badge/React-111827?style=for-the-badge) ![Express](https://img.shields.io/badge/Express-111827?style=for-the-badge) ![MongoDB](https://img.shields.io/badge/MongoDB-111827?style=for-the-badge) ![RAG](https://img.shields.io/badge/RAG-111827?style=for-the-badge) ![Live](https://img.shields.io/badge/Live-111827?style=for-the-badge)
+
+</div>
+
+---
+
 # NexBlog AI
 
 Full-stack AI-assisted blogging and knowledge platform: a React/Vite client
@@ -69,3 +81,20 @@ cd api && npm test        # Jest; integration tests use in-memory MongoDB
 cd api && npm run lint
 cd client && npm run lint && npm run build
 ```
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Add screenshots / short demo GIF to this README
+- [ ] Publish a tagged release with changelog
+- [ ] Expand automated tests around edge cases
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. Please open an issue first for larger changes, keep claims in docs matched to what the code actually does, and run the test suite before submitting.
+
+## 👤 Author
+
+**Surya Sujit Sanapala** — AI/ML + Full-Stack Developer, B.Tech CSE (Andhra University, 2028)
+[GitHub](https://github.com/Sujit-S3) · [LinkedIn](https://linkedin.com/in/surya-sujit-s-400361381)
