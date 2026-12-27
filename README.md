@@ -101,3 +101,10 @@ These are actual browser screenshots of the locally running application, signed 
 ![nexblog-ai workspace actual local screenshot](docs/media/workspace.jpg)
 
 ![nexblog-ai editor actual local screenshot](docs/media/editor.jpg)
+
+
+### Persisted publication result
+
+![Actual article after manual edit in the isolated local NexBlog database](docs/media/published.jpg)
+
+Full local verification (synthetic data only): registration returned **201**, reader and administrator sign-in returned **200**, reader creation and admin-user access were rejected with **403**, administrator manual article publish returned **201** and edit returned **200**, a separate reader retrieved the updated article (**200**), and the real public article page and Explore listing rendered the new content. Administrator user management returned **200**; sign-out returned **200** followed by unauthorized session lookup (**401**). The publication and update actions were verified through the actual API; screenshots show the real editor controls and persisted final result, not a claim of a captured UI submit. No external AI provider was called, so the article was manually authored even though the application uses AI-themed labels.
