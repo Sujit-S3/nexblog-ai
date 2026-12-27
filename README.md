@@ -72,7 +72,10 @@ Meta Facebook Login, Instagram Login, Upstash Redis, AI keys — is in
 | Redis/BullMQ | ✅ optional, in-memory fallback | Upstash URL (optional) |
 | Gemini/OpenAI/Anthropic | ✅ adapters + fallback chain | any one API key (optional) |
 
-No live demo is linked yet — deploy using the guide, then add the URL here.
+**Live:** [nexblog-eight.vercel.app](https://nexblog-eight.vercel.app) ·
+API health: [nexblog-api.vercel.app/api/v1/health](https://nexblog-api.vercel.app/api/v1/health)
+(MongoDB reachable; email, Google, Facebook and Instagram sign-in configured;
+Redis uses the in-memory queue fallback.)
 
 ## Testing
 
