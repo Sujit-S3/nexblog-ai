@@ -92,3 +92,12 @@ cd client && npm run lint && npm run build
 - better onboarding for new users
 
 This is a personal project, issues are welcome.
+
+
+## Actual local application screenshots
+
+These are actual browser screenshots of the locally running application, signed in as a fictional training administrator against a separate MongoDB database. The first screenshot shows the four-stage AI workspace controls and the second shows the manual article editor. External AI provider calls were disabled, so these screenshots do not verify generated research, citations, model telemetry, or live provider output.
+
+![nexblog-ai workspace actual local screenshot](docs/media/workspace.jpg)
+
+![nexblog-ai editor actual local screenshot](docs/media/editor.jpg)
