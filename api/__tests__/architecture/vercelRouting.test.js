@@ -29,19 +29,7 @@ describe('Vercel Express routing config', () => {
 
   test('all API host responses are explicitly noindex without rewrites or CORS overrides', () => {
     expect(vercelJson.headers).toEqual([{ source: '/(.*)', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }]);
-    const pattern = new RegExp('^' + vercelJson.headers[0].source + ' is zero-config detectable: root index.js imports express and default-exports the app', () => {
-    const entry = fs.readFileSync(path.join(apiRoot, 'index.js'), 'utf-8');
-    expect(entry).toMatch(/from 'express'/);
-    expect(entry).toMatch(/export default app/);
-  });
-
-  test('Express routes keep their /api mounts (health + auth callbacks)', () => {
-    const entry = fs.readFileSync(path.join(apiRoot, 'index.js'), 'utf-8');
-    expect(entry).toContain("app.use('/api/v1/health'");
-    expect(entry).toContain("app.use('/api/auth'");
-  });
-});
-);
+    const pattern = new RegExp('^' + vercelJson.headers[0].source + '$');
     for (const route of ['/', '/api/v1/health', '/api/auth/me', '/api/post/getPosts']) {
       expect(pattern.test(route)).toBe(true);
     }
