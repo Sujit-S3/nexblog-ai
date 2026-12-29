@@ -45,7 +45,7 @@ function RouteMetadata() {
       canonical.rel = 'canonical';
       canonical.href = 'https://nexblog-eight.vercel.app/';
       if (!existing) document.head.appendChild(canonical);
-      document.title = 'NexBlog AI | AI Writing, Knowledge & Content Workspace';
+      document.title = 'NexBlog AI | AI Writing Project by Surya Sujit';
     }
   }, [pathname]);
   return null;

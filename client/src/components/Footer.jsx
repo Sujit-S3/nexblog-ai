@@ -36,6 +36,9 @@ export default function Footer() {
             <p className='text-sm text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mb-6'>
               NexBlog AI brings AI-assisted drafting, knowledge retrieval and editorial workflows into one workspace.
             </p>
+            <p className='text-sm text-slate-500 dark:text-slate-400 mb-6'>
+              Portfolio project by <a className='underline hover:text-primary-600 dark:hover:text-primary-400' href='https://surya-sujit-portfolio.vercel.app/'>Sanapala Surya Sujit</a>.
+            </p>
           </div>
 
           {/* Link Columns */}

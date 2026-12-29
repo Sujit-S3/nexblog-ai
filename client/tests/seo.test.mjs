@@ -12,7 +12,10 @@ const noindex = config.headers
 
 test('built landing page has own title, canonical, and discoverable metadata', () => {
   const html = read('../dist/index.html');
-  assert.match(html, /<title>NexBlog AI/);
+  assert.match(html, /<title>NexBlog AI \| AI Writing Project by Surya Sujit<\/title>/);
+  assert.match(html, /name="author" content="Sanapala Surya Sujit"/);
+  assert.ok(read('../src/App.jsx').includes("document.title = 'NexBlog AI | AI Writing Project by Surya Sujit'"));
+  assert.ok(read('../src/components/Footer.jsx').includes("href='https://surya-sujit-portfolio.vercel.app/'"));
   assert.ok(html.includes('href="' + root + '"'));
   assert.match(html, /name="robots" content="index, follow"/);
   assert.match(html, /<meta\s+name="google-site-verification"\s+content="f0gH3EdxER4HdYvo-iZnZ-ftDA34wgXZ9e3e6dsen4g"\s*\/?\s*>/);
