@@ -14,6 +14,7 @@ test('built landing page has own title, canonical, and discoverable metadata', (
   const html = read('../dist/index.html');
   assert.match(html, /<title>NexBlog AI \| AI Writing Project by Surya Sujit<\/title>/);
   assert.match(html, /name="author" content="Sanapala Surya Sujit"/);
+  assert.ok(read('../src/App.jsx').includes("document.title = 'NexBlog AI | AI Writing Project by Surya Sujit'"));
   assert.ok(read('../src/components/Footer.jsx').includes("href='https://surya-sujit-portfolio.vercel.app/'"));
   assert.ok(html.includes('href="' + root + '"'));
   assert.match(html, /name="robots" content="index, follow"/);
